@@ -9,6 +9,7 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+
     services:
       postgres:
         image: postgres:16
@@ -26,14 +27,26 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -r requirements.txt
-      - run: psql -h localhost -U postgres -d orders -f schema.sql
-      - run: psql -h localhost -U postgres -d orders -f seed.sql
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Apply schema
+        run: psql -h localhost -U postgres -d orders -f schema.sql
         env:
           PGPASSWORD: postgres
-      - run: python main.py
+
+      - name: Apply seed data
+        run: psql -h localhost -U postgres -d orders -f seed.sql
+        env:
+          PGPASSWORD: postgres
+
+      - name: Run main script
+        run: python main.py
         env:
           DB_PASSWORD: postgres
